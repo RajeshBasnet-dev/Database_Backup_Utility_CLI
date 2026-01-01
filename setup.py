@@ -7,8 +7,13 @@ setup(
     name="backupforge-cli",
     version="1.0.0",
     author="BackupForge Team",
+<<<<<<< HEAD
     author_email="contact@backupforge.com",
     description="A professional command-line database backup utility supporting MySQL, PostgreSQL, MongoDB, and SQLite",
+=======
+    author_email="basnetrajesh245@gmail.com",
+    description="A command-line database backup utility",
+>>>>>>> 44b128a2688346408a4747dea00dce8793a303d5
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI",
