@@ -7,7 +7,7 @@ setup(
     name="backupforge",
     version="1.0.0",
     author="BackupForge Team",
-    author_email="",
+    author_email="basnetrajesh245@gmail.com",
     description="A command-line database backup utility",
     long_description=long_description,
     long_description_content_type="text/markdown",
