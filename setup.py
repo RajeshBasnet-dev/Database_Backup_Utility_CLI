@@ -4,14 +4,19 @@ with open("README.md", "r", encoding="utf-8") as fh:
     long_description = fh.read()
 
 setup(
-    name="backupforge",
+    name="backupforge-cli",
     version="1.0.0",
     author="BackupForge Team",
-    author_email="",
-    description="A command-line database backup utility",
+    author_email="contact@backupforge.com",
+    description="A professional command-line database backup utility supporting MySQL, PostgreSQL, MongoDB, and SQLite",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/your-repo/backupforge",
+    url="https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI",
+    project_urls={
+        "Bug Reports": "https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI/issues",
+        "Source": "https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI",
+        "Documentation": "https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI#readme",
+    },
     packages=find_packages(),
     classifiers=[
         "Development Status :: 4 - Beta",
@@ -36,6 +41,7 @@ setup(
     entry_points={
         "console_scripts": [
             "backupforge=backupforge:main",
+            "bforge=backupforge:main",
         ],
     },
 )

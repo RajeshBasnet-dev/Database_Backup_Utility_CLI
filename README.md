@@ -1,19 +1,91 @@
 # BackupForge
 
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue)](https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI)
+[![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI/blob/main/LICENSE)
+[![Python Version](https://img.shields.io/badge/python-3.7%2B-blue)](https://www.python.org/downloads/)
+
 BackupForge is a command-line database backup utility that provides a simple and efficient way to backup and restore databases. It supports multiple database types and storage options, with features like compression and scheduling.
+
+This project is available on GitHub at: https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI
 
 ## Features
 
-- **Multiple Database Support**: MySQL, PostgreSQL, MongoDB, and SQLite
-- **Storage Options**: Local storage and AWS S3
-- **Compression**: ZIP and GZIP compression for backup files
-- **Scheduling**: Automated backup scheduling
-- **Notifications**: Slack webhook integration for backup notifications
-- **Cross-platform**: Works on Windows, Linux, and macOS
+- 🔥 **Multiple Database Support**: MySQL, PostgreSQL, MongoDB, and SQLite
+- 💾 **Storage Options**: Local storage and AWS S3
+- 🗜️ **Compression**: ZIP and GZIP compression for backup files
+- ⏰ **Scheduling**: Automated backup scheduling
+- 📢 **Notifications**: Slack webhook integration for backup notifications
+- 🌐 **Cross-platform**: Works on Windows, Linux, and macOS
+
+## Quick Start Guide
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI.git
+   cd Database_Backup_Utility_CLI
+   ```
+2. Install the required dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Make sure you have the database clients installed:
+   - MySQL: `mysqldump` and `mysql`
+   - PostgreSQL: `pg_dump` and `pg_restore`
+   - MongoDB: `mongodump` and `mongorestore`
+
+### Basic Usage
+
+**Backup MySQL Database**:
+```bash
+backupforge backup --db-type mysql --host localhost --username root --password root --database testdb
+```
+
+**Restore PostgreSQL Database**:
+```bash
+backupforge restore --db-type postgres --host localhost --username postgres --password postgres --database testdb --file backup.sql
+```
+
+## Database Support Comparison
+
+| Database | Backup | Restore | Compression | Cloud Storage | Notifications |
+|----------|--------|---------|-------------|---------------|---------------|
+| MySQL | ✅ | ✅ | ✅ | ✅ | ✅ |
+| PostgreSQL | ✅ | ✅ | ✅ | ✅ | ✅ |
+| MongoDB | ✅ | ✅ | ✅ | ✅ | ✅ |
+| SQLite | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+## Architecture Diagram
+
+```mermaid
+graph LR
+    A[CLI Interface] --> B[Command Parser]
+    B --> C{Database Type}
+    C --> D[MySQL Connector]
+    C --> E[PostgreSQL Connector]
+    C --> F[MongoDB Connector]
+    C --> G[SQLite Connector]
+    D --> H[Backup/Restore Logic]
+    E --> H
+    F --> H
+    G --> H
+    H --> I{Storage Type}
+    I --> J[Local Storage]
+    I --> K[Cloud Storage]
+    H --> L[Compression]
+    H --> M[Logging]
+    H --> N[Notifications]
+```
 
 ## Installation
 
-1. Clone or download the BackupForge repository
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI.git
+   cd Database_Backup_Utility_CLI
+   ```
 2. Install the required dependencies:
    ```bash
    pip install -r requirements.txt
@@ -168,6 +240,20 @@ Press `Ctrl+C` to stop the scheduler.
 - `--compress zip`: Compress using ZIP format
 - `--compress gzip`: Compress using GZIP format
 
+## CLI Command Alias
+
+BackupForge supports a shorter alias for easier usage:
+
+**Full command**:
+```bash
+backupforge backup --db-type mysql --host localhost --username user --password pass --database mydb
+```
+
+**Shorter alias**:
+```bash
+bforge backup --db-type mysql --host localhost --username user --password pass --database mydb
+```
+
 ## Supported Database Parameters
 
 ### MySQL/PostgreSQL
@@ -199,13 +285,42 @@ BackupForge includes comprehensive error handling:
 
 All operations are logged to `logs/backupforge.log` in the current directory.
 
-## Contributing
+## Contributing Guidelines
 
-1. Fork the repository
-2. Create a feature branch
+We welcome contributions from the community! Here's how you can help improve BackupForge:
+
+### Ways to Contribute
+- 🐛 **Bug Reports**: Submit detailed bug reports with reproduction steps
+- ✨ **Feature Requests**: Suggest new features or improvements
+- 🧪 **Testing**: Test new releases and report issues
+- 📝 **Documentation**: Improve documentation and examples
+- 🐍 **Code**: Fix bugs, add features, or improve code quality
+
+### Getting Started
+1. Fork the repository at https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes
 4. Add tests if applicable
-5. Submit a pull request
+5. Ensure all tests pass
+6. Commit your changes (`git commit -m 'Add some amazing feature'`)
+7. Push to the branch (`git push origin feature/amazing-feature`)
+8. Open a Pull Request
+
+### Development Setup
+```bash
+git clone https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI.git
+cd Database_Backup_Utility_CLI
+pip install -r requirements.txt
+```
+
+### Code Standards
+- Follow PEP 8 style guidelines
+- Write clear, descriptive commit messages
+- Add docstrings to all functions and classes
+- Include tests for new functionality
+
+### Questions?
+If you have questions, feel free to open an issue or contact the maintainers.
 
 ## License
 
