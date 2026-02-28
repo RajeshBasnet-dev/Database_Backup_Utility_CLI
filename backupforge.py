@@ -39,9 +39,10 @@ def main():
     
     # Execute the appropriate command based on subcommand
     if hasattr(args, 'func'):
-        args.func(args)
+        return args.func(args)
     else:
         parser.print_help()
+        return 0
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
