@@ -5,323 +5,305 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI/blob/main/LICENSE)
 [![Python Version](https://img.shields.io/badge/python-3.7%2B-blue)](https://www.python.org/downloads/)
 
-BackupForge is a command-line database backup utility that provides a simple and efficient way to backup and restore databases. It supports multiple database types and storage options, with features like compression and scheduling.
+BackupForge is a production-focused command-line utility for backing up and restoring databases across multiple engines.
+It provides a consistent interface for creating reliable backups, storing them locally or on S3, applying compression,
+and validating artifact integrity with cryptographic manifests.
 
-This project is available on GitHub at: https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI
+Repository: https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI
 
-## Features
+---
 
-- 🔥 **Multiple Database Support**: MySQL, PostgreSQL, MongoDB, and SQLite
-- 💾 **Storage Options**: Local storage and AWS S3
-- 🗜️ **Compression**: ZIP and GZIP compression for backup files
-- ⏰ **Scheduling**: Automated backup scheduling
-- 📢 **Notifications**: Slack webhook integration for backup notifications
-- 🌐 **Cross-platform**: Works on Windows, Linux, and macOS
+## Table of Contents
 
-## Quick Start Guide
+- [Why BackupForge](#why-backupforge)
+- [Key Features](#key-features)
+- [Supported Databases](#supported-databases)
+- [Architecture Overview](#architecture-overview)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Command Reference](#command-reference)
+  - [backup](#backup)
+  - [restore](#restore)
+  - [test-connection](#test-connection)
+  - [schedule](#schedule)
+  - [list](#list)
+  - [verify](#verify)
+- [Integrity Workflow (Recommended)](#integrity-workflow-recommended)
+- [Configuration](#configuration)
+- [Examples](#examples)
+- [Operational Notes](#operational-notes)
+- [Roadmap Ideas](#roadmap-ideas)
 
-### Installation
+---
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI.git
-   cd Database_Backup_Utility_CLI
-   ```
-2. Install the required dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Make sure you have the database clients installed:
-   - MySQL: `mysqldump` and `mysql`
-   - PostgreSQL: `pg_dump` and `pg_restore`
-   - MongoDB: `mongodump` and `mongorestore`
+## Why BackupForge
 
-### Basic Usage
+BackupForge is designed for teams and builders who need:
 
-**Backup MySQL Database**:
-```bash
-backupforge backup --db-type mysql --host localhost --username root --password root --database testdb
-```
+- **Multi-database support** with one CLI interface.
+- **Operational simplicity** for backup, restore, and scheduling flows.
+- **Reliability controls** such as compression and backup integrity verification.
+- **Deployment flexibility** for local-first workflows and cloud storage (AWS S3).
 
-**Restore PostgreSQL Database**:
-```bash
-backupforge restore --db-type postgres --host localhost --username postgres --password postgres --database testdb --file backup.sql
-```
+---
 
-## Database Support Comparison
+## Key Features
 
-| Database | Backup | Restore | Compression | Cloud Storage | Notifications |
-|----------|--------|---------|-------------|---------------|---------------|
-| MySQL | ✅ | ✅ | ✅ | ✅ | ✅ |
-| PostgreSQL | ✅ | ✅ | ✅ | ✅ | ✅ |
-| MongoDB | ✅ | ✅ | ✅ | ✅ | ✅ |
-| SQLite | ✅ | ✅ | ✅ | ✅ | ✅ |
+- 🔥 **Multi-Database Support**: MySQL, PostgreSQL, MongoDB, SQLite
+- 💾 **Storage Backends**: Local filesystem and AWS S3
+- 🗜️ **Compression**: ZIP and GZIP options
+- ⏰ **Scheduling**: Automated recurring backups
+- 📢 **Notifications**: Slack webhook integration for backup and restore outcomes
+- 🔐 **Integrity Manifests**: SHA-256 + size metadata for tamper detection
+- 🌐 **Cross-Platform**: Linux, macOS, and Windows compatible
 
-## Architecture Diagram
+---
+
+## Supported Databases
+
+| Database   | Backup | Restore | Compression | S3 Storage | Integrity Verify |
+|------------|--------|---------|-------------|------------|------------------|
+| MySQL      | ✅     | ✅      | ✅          | ✅         | ✅               |
+| PostgreSQL | ✅     | ✅      | ✅          | ✅         | ✅               |
+| MongoDB    | ✅     | ✅      | ✅          | ✅         | ✅               |
+| SQLite     | ✅     | ✅      | ✅          | ✅         | ✅               |
+
+---
+
+## Architecture Overview
 
 ```mermaid
 graph LR
-    A[CLI Interface] --> B[Command Parser]
+    A[CLI Interface] --> B[Argument Parser]
     B --> C{Database Type}
     C --> D[MySQL Connector]
     C --> E[PostgreSQL Connector]
     C --> F[MongoDB Connector]
     C --> G[SQLite Connector]
-    D --> H[Backup/Restore Logic]
+    D --> H[Backup / Restore Engine]
     E --> H
     F --> H
     G --> H
-    H --> I{Storage Type}
-    I --> J[Local Storage]
-    I --> K[Cloud Storage]
+    H --> I{Storage}
+    I --> J[Local]
+    I --> K[S3]
     H --> L[Compression]
-    H --> M[Logging]
-    H --> N[Notifications]
+    H --> M[Manifest Generation]
+    H --> N[Logging + Notifications]
 ```
+
+---
 
 ## Installation
 
-1. Clone the repository:
+### 1) Clone the repository
+
+```bash
+git clone https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI.git
+cd Database_Backup_Utility_CLI
+```
+
+### 2) Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3) Install required database client tools
+
+- **MySQL**: `mysqldump`, `mysql`
+- **PostgreSQL**: `pg_dump`, `pg_restore`, `psql`
+- **MongoDB**: `mongodump`, `mongorestore`, `mongosh` (or `mongo`)
+- **SQLite**: bundled with Python (`sqlite3` module)
+
+---
+
+## Quick Start
+
+### Backup (MySQL)
+
+```bash
+backupforge backup \
+  --db-type mysql \
+  --host localhost \
+  --port 3306 \
+  --username root \
+  --password root \
+  --database appdb
+```
+
+### Restore (PostgreSQL)
+
+```bash
+backupforge restore \
+  --db-type postgres \
+  --host localhost \
+  --username postgres \
+  --password postgres \
+  --database appdb \
+  --file backup.dump
+```
+
+### Backup + Integrity Manifest (SQLite)
+
+```bash
+backupforge backup --db-type sqlite --database /path/to/app.sqlite --manifest
+```
+
+---
+
+## Command Reference
+
+### `backup`
+Create a backup and optionally compress and store it.
+
+```bash
+backupforge backup --db-type <mysql|postgres|mongodb|sqlite> [options]
+```
+
+Common options:
+- `--compress zip|gzip`
+- `--storage local|s3`
+- `--manifest` (generate SHA-256 sidecar manifest)
+
+### `restore`
+Restore a database from a backup artifact.
+
+```bash
+backupforge restore --db-type <...> --file <backup-file> [options]
+```
+
+### `test-connection`
+Validate database connection parameters.
+
+```bash
+backupforge test-connection --db-type <...> [options]
+```
+
+### `schedule`
+Schedule recurring backups.
+
+```bash
+backupforge schedule --db-type <...> --interval 60 [options]
+```
+
+### `list`
+List existing backups from local path or S3.
+
+```bash
+backupforge list --storage local --path ./backups
+```
+
+### `verify`
+Verify backup file integrity against its manifest.
+
+```bash
+backupforge verify --file ./backups/my_backup.sql.gz
+```
+
+If manifest path is custom:
+
+```bash
+backupforge verify --file ./backups/my_backup.sql.gz --manifest-file ./backups/custom.manifest.json
+```
+
+---
+
+## Integrity Workflow (Recommended)
+
+1. **Create backup with manifest**
    ```bash
-   git clone https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI.git
-   cd Database_Backup_Utility_CLI
+   backupforge backup --db-type sqlite --database /path/to/app.sqlite --manifest
    ```
-2. Install the required dependencies:
+2. **Store/transmit backup artifact** (local or S3).
+3. **Verify integrity before restore**
    ```bash
-   pip install -r requirements.txt
+   backupforge verify --file ./backups/app_backup.db
    ```
-3. Make sure you have the database clients installed:
-   - MySQL: `mysqldump` and `mysql`
-   - PostgreSQL: `pg_dump` and `pg_restore`
-   - MongoDB: `mongodump` and `mongorestore`
+4. **Restore only after successful verification.**
 
-## Usage
+This workflow reduces risk from accidental corruption and unauthorized tampering.
 
-### Backup
-
-Create a backup of your database:
-
-```bash
-backupforge backup --db-type mysql --host localhost --port 3306 --username user --password pass --database mydb
-```
-
-With compression and S3 storage:
-
-```bash
-backupforge backup --db-type postgres --host localhost --username user --password pass --database mydb --compress zip --storage s3 --bucket my-backup-bucket --region us-east-1 --access-key YOUR_ACCESS_KEY --secret-key YOUR_SECRET_KEY
-```
-
-### Restore
-
-Restore a database from a backup:
-
-```bash
-backupforge restore --db-type mysql --host localhost --port 3306 --username user --password pass --database mydb --file backup.sql
-```
-
-### Test Connection
-
-Test database connection parameters:
-
-```bash
-backupforge test-connection --db-type mongodb --host localhost --port 27017 --username user --password pass --database mydb
-```
-
-### Schedule Backups
-
-Schedule automated backups:
-
-```bash
-backupforge schedule --db-type sqlite --database /path/to/database.db --interval 60
-```
-
-### List Backups
-
-List existing backups:
-
-```bash
-backupforge list --storage local --path /backups
-```
-
-Or from S3:
-
-```bash
-backupforge list --storage s3 --bucket my-backup-bucket --region us-east-1 --access-key YOUR_ACCESS_KEY --secret-key YOUR_SECRET_KEY
-```
+---
 
 ## Configuration
 
-### Environment Variables
+### Slack notifications
 
-For Slack notifications, set the `SLACK_WEBHOOK_URL` environment variable:
+Set webhook URL:
 
 ```bash
 export SLACK_WEBHOOK_URL="https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
 ```
 
-### AWS Credentials
+### AWS credentials for S3
 
-For S3 storage, you can provide credentials via:
-1. Command line arguments (`--access-key`, `--secret-key`)
+You can provide credentials via:
+
+1. CLI flags (`--access-key`, `--secret-key`)
 2. Environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`)
-3. AWS credentials file
+3. Standard AWS credential/config files
+
+---
 
 ## Examples
 
-### MySQL Backup Examples
+### PostgreSQL backup to S3 with compression
 
 ```bash
-# Simple backup
-backupforge backup --db-type mysql --host localhost --username root --password root --database testdb
-
-# Backup with compression to S3
-backupforge backup --db-type mysql --host localhost --username root --password root --database testdb --compress gzip --storage s3 --bucket my-backups --region us-west-2 --access-key AKIA... --secret-key ...
-
-# Backup to specific local path
-backupforge backup --db-type mysql --host localhost --username root --password root --database testdb --path /my/backups
+backupforge backup \
+  --db-type postgres \
+  --host localhost \
+  --username user \
+  --password pass \
+  --database mydb \
+  --compress gzip \
+  --storage s3 \
+  --bucket my-backups \
+  --region us-east-1 \
+  --access-key YOUR_ACCESS_KEY \
+  --secret-key YOUR_SECRET_KEY \
+  --manifest
 ```
 
-### PostgreSQL Backup Examples
+### MongoDB backup (local)
 
 ```bash
-# Simple backup
-backupforge backup --db-type postgres --host localhost --username postgres --password postgres --database testdb
-
-# Restore from backup
-backupforge restore --db-type postgres --host localhost --username postgres --password postgres --database testdb --file backup.sql
+backupforge backup \
+  --db-type mongodb \
+  --host localhost \
+  --port 27017 \
+  --username admin \
+  --password admin \
+  --database analytics
 ```
 
-### MongoDB Backup Examples
+### List local backups
 
 ```bash
-# Backup MongoDB
-backupforge backup --db-type mongodb --host localhost --port 27017 --username admin --password admin --database testdb
-
-# Backup with compression
-backupforge backup --db-type mongodb --host localhost --username admin --password admin --database testdb --compress zip
+backupforge list --storage local --path ./backups
 ```
 
-### SQLite Backup Examples
+---
 
-```bash
-# Backup SQLite database
-backupforge backup --db-type sqlite --database /path/to/mydb.sqlite
+## Operational Notes
 
-# Restore SQLite database
-backupforge restore --db-type sqlite --database /path/to/mydb.sqlite --file backup.db
-```
+- Verify required database client binaries are installed and available in `PATH`.
+- For production usage, prefer:
+  - storing backups in immutable/object storage,
+  - enabling manifests (`--manifest`),
+  - verifying backups before restore,
+  - rotating and monitoring backup jobs.
+- Treat credentials securely (avoid exposing secrets in shell history when possible).
 
-## Scheduling Backups
+---
 
-The schedule command runs indefinitely, performing backups at the specified interval (in minutes):
+## Roadmap Ideas
 
-```bash
-# Schedule backups every 30 minutes
-backupforge schedule --db-type mysql --host localhost --username user --password pass --database mydb --interval 30
+Potential next steps to elevate BackupForge further:
 
-# Schedule with compression and S3 storage
-backupforge schedule --db-type postgres --host localhost --username user --password pass --database mydb --interval 120 --compress zip --storage s3 --bucket my-backups --region us-east-1 --access-key ... --secret-key ...
-```
-
-Press `Ctrl+C` to stop the scheduler.
-
-## Storage Options
-
-### Local Storage
-- Specify with `--storage local`
-- Use `--path` to define the backup directory (defaults to `./backups`)
-
-### S3 Storage
-- Specify with `--storage s3`
-- Required parameters: `--bucket`, `--region`, `--access-key`, `--secret-key`
-
-## Compression Options
-
-- `--compress zip`: Compress using ZIP format
-- `--compress gzip`: Compress using GZIP format
-
-## CLI Command Alias
-
-BackupForge supports a shorter alias for easier usage:
-
-**Full command**:
-```bash
-backupforge backup --db-type mysql --host localhost --username user --password pass --database mydb
-```
-
-**Shorter alias**:
-```bash
-bforge backup --db-type mysql --host localhost --username user --password pass --database mydb
-```
-
-## Supported Database Parameters
-
-### MySQL/PostgreSQL
-- `--host`: Database host (default: localhost)
-- `--port`: Database port (default: 3306 for MySQL, 5432 for PostgreSQL)
-- `--username`: Database username
-- `--password`: Database password
-- `--database`: Database name
-
-### MongoDB
-- `--host`: Database host (default: localhost)
-- `--port`: Database port (default: 27017)
-- `--username`: Database username
-- `--password`: Database password
-- `--database`: Database name
-
-### SQLite
-- `--database`: Path to SQLite database file
-
-## Error Handling
-
-BackupForge includes comprehensive error handling:
-- Connection testing before operations
-- Proper cleanup of partial backups on failure
-- Detailed error messages
-- Logging to backupforge.log
-
-## Logging
-
-All operations are logged to `logs/backupforge.log` in the current directory.
-
-## Contributing Guidelines
-
-We welcome contributions from the community! Here's how you can help improve BackupForge:
-
-### Ways to Contribute
-- 🐛 **Bug Reports**: Submit detailed bug reports with reproduction steps
-- ✨ **Feature Requests**: Suggest new features or improvements
-- 🧪 **Testing**: Test new releases and report issues
-- 📝 **Documentation**: Improve documentation and examples
-- 🐍 **Code**: Fix bugs, add features, or improve code quality
-
-### Getting Started
-1. Fork the repository at https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Add tests if applicable
-5. Ensure all tests pass
-6. Commit your changes (`git commit -m 'Add some amazing feature'`)
-7. Push to the branch (`git push origin feature/amazing-feature`)
-8. Open a Pull Request
-
-### Development Setup
-```bash
-git clone https://github.com/RajeshBasnet-dev/Database_Backup_Utility_CLI.git
-cd Database_Backup_Utility_CLI
-pip install -r requirements.txt
-```
-
-### Code Standards
-- Follow PEP 8 style guidelines
-- Write clear, descriptive commit messages
-- Add docstrings to all functions and classes
-- Include tests for new functionality
-
-### Questions?
-If you have questions, feel free to open an issue or contact the maintainers.
-
-## License
-
-This project is licensed under the MIT License.
+- End-to-end encryption for backup artifacts
+- Signed manifests (e.g., HMAC or asymmetric signing)
+- Policy-driven retention/pruning
+- Health dashboards and periodic restore drills
+- Pluggable storage targets beyond S3
